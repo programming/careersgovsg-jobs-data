@@ -4,6 +4,32 @@ Rebuilding this project on a fresh machine — new VPS, or after losing the old 
 Follow it top to bottom; the verify section at the end is what makes a restore
 *finished* rather than merely attempted.
 
+## Just want to query? Three commands
+
+```bash
+gh repo clone programming/careersgovsg-jobs-data -- --quiet   # ~315 MB, ~40 s
+cd careersgovsg-jobs-data
+gh release download sqlite-warehouse -p jobs.db -D sqlite     # ~1 GB (the latest build)
+python3 sqlite/ingest.py                                      # catch up anything newer: seconds
+python3 sqlite/query.py latest --limit 5                      # or stats / diff_recent / search
+```
+
+No `gh` on the machine? The repo and the asset are public, so:
+
+```bash
+curl -L -o sqlite/jobs.db \
+  https://github.com/programming/careersgovsg-jobs-data/releases/download/sqlite-warehouse/jobs.db
+```
+
+Two things that bite here. **Clone in full — never `--depth 1`**: the ingester
+replays git history, so a shallow clone silently yields a truncated database.
+And the released build **trails the newest revision** by up to a day, which is why
+the `ingest.py` line is there — it appends the missing revisions, it does not
+rebuild.
+
+Everything below is the heavier path: running the nightly sync on the new machine,
+and proving a restore actually worked.
+
 ## What lives where
 
 | what | where | how it comes back |
