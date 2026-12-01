@@ -27,6 +27,12 @@ And the released build **trails the newest revision** by up to a day, which is w
 the `ingest.py` line is there — it appends the missing revisions, it does not
 rebuild.
 
+Or do the same thing safely, with the guards and checks built in:
+
+```bash
+scripts/update.sh        # read-only path: pull both remotes, ingest, verify. exits non-zero if not current
+```
+
 Everything below is the heavier path: running the nightly sync on the new machine,
 and proving a restore actually worked.
 
