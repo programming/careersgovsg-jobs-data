@@ -9,10 +9,17 @@ Follow it top to bottom; the verify section at the end is what makes a restore
 ```bash
 gh repo clone programming/careersgovsg-jobs-data -- --quiet   # ~315 MB, ~40 s
 cd careersgovsg-jobs-data
-gh release download sqlite-warehouse -p jobs.db -D sqlite     # ~1 GB (the latest build)
+gh release download sqlite-warehouse -p jobs.db -D sqlite \
+  -R programming/careersgovsg-jobs-data                       # ~1 GB (the latest build)
 python3 sqlite/ingest.py                                      # catch up anything newer: seconds
 python3 sqlite/query.py latest --limit 5                      # or stats / diff_recent / search
 ```
+
+**Pass `-R programming/careersgovsg-jobs-data` on any `gh release` command.** `gh`
+resolves the repository from the current directory, and for a fork it can resolve to
+the *parent* (opengovsg), which publishes no releases — the symptom is a bare
+"release not found" while the release plainly exists. The `curl` form below has no
+such ambiguity.
 
 No `gh` on the machine? The repo and the asset are public, so:
 
